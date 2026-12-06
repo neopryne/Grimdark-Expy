@@ -41,7 +41,7 @@ mNaiButton = lwui.buildToggleButton(X_POS, Y_POS, BUTTON_SIZE, BUTTON_SIZE, hang
                 "CustomUI/nai_wa.png", "CustomUI/nai_wa_hover.png"), naiClicked)
 mNaiButton.naiModeHelpButton = true
 local mHelpTextBox = lwui.buildDynamicHeightTextBox(X_POS + BUTTON_SIZE + HOVER_OFFSET, Y_POS, 330, 125, helpTextVisibilityFunction, lwui.solidRectRenderFunction(Graphics.GL_Color(.1, .1, .1, .8)), 11)
-mHelpTextBox.text = "A sigil of an unknown god that menaces with wisps of void. It bears an engraving: 'Does't thou desire difficulty?' \n\nNai mode: Your ship will have 15 hull, and can recruit a crystal instead of a human at the starting beacon. Do you dare come and have a go?  To test your hardness against the scales?"
+mHelpTextBox.setText("A sigil of an unknown god that menaces with wisps of void. It bears an engraving: 'Does't thou desire difficulty?' \n\nNai mode: Your ship will have 15 hull, and can recruit a crystal instead of a human at the starting beacon. Do you dare come and have a go?  To test your hardness against the scales?")
 lwui.addTopLevelObject(mNaiButton, "MOUSE_CONTROL_PRE")
 lwui.addTopLevelObject(mHelpTextBox, "MOUSE_CONTROL_PRE")
 

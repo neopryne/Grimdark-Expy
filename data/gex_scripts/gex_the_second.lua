@@ -21,7 +21,7 @@ if not cel then
     error("Crew Equipment Library was not patched, or was patched after Grimdark Expy.  Install it properly or face undefined behavior.")
 end
 if not mods.fusion then
-    lwl.logError(TAG, "Fusion was not patched, or was patched after Grimdark Expy.  Some items will not work properly.")
+    lwl.logError(TAG, "Fusion was not patched, or was patched after Grimdark Expy.  Some items will be skipped.")
 else
     fusionFires = mods.fusion.custom_fires
 end
@@ -44,7 +44,7 @@ local function generateAttackBoostFunction(crewmem)
         local healthFraction = crewmem.health.first / crewmem.health.second
         local boost = .625 * (1 - healthFraction)
         boost = math.min(.5, boost)
-        return 1 + boost
+        return 1 + gex.scaleEffect(item, crewmem, boost)
     end
 end
 
@@ -75,6 +75,7 @@ local fireImage = Hyperspace.Resources:GetImageId("custom_fires/inferno_flames.p
 local function InfernoCore(item, crewmem)
     if mods.fusion then
         local shipManager = Hyperspace.ships(crewmem.currentShipId)
+        if not shipManager then return end
         local roomNum = get_room_at_location(shipManager, crewmem:GetPosition(), true)
         local room = lwl.getRoomById(crewmem.currentShipId, roomNum)
         local scaleFactor = gex.scaleEffect(nil, crewmem, 1)
@@ -200,13 +201,24 @@ local LOOT_BOX_DEFINITION = {name="Strange Present", itemType=TYPE_TOOL, renderF
 
 cel.insertItemDefinition(RED_TEARSTONE_RING_DEFINITION)
 --cel.insertItemDefinition(STRANGE_PRESENT_DEFINITION) --todo I need to figure out how to make a crew trigger an event on death.
-cel.insertItemDefinition(INFERNO_CORE_DEFINITION)
+if fusionFires then
+    cel.insertItemDefinition(INFERNO_CORE_DEFINITION)
+end
 print("Item distribution:", lwl.dumpObject(cel.itemTypeDistribution))
 
 
 --[[
+Compactifier doesn't apply fast enough if you have a full crew on load.
+
 effects:polymorphitis --Once I figure out how to make multiple race stat boosts not crash the game
         heartache?
+
+necrodancer augment mode?  A thing you can enable in the hangar.
+You can't pause, and can only use commands on the beat or you take damage.
+Need big pulsing circles for combo meter that fill up by 3rds.  or from the center if segments are hard.
+The payoff?  is that this only applies in combat and you get extra rewards based on your score??? for the fight?
+
+
 
 Volatile Hypercells: uses 
 --how to get dynamic list of all crew types in the game
@@ -231,7 +243,6 @@ Medbot Injector -- armor, Health recharge passive
 An active that gives you a random amount of teleportitis.
 
 Cursed equipment that turns your crew into a lump of rocks. \hj
-Interface Scrambler -- Removes manning bonus from all enemy systems and prevents them from being manned.
 Holy Symbol: [hand grenade, (), hl2 logo, random objects]
 A fun thing might look at how many effects are on a given crew.  It should be easy to get the list of effects on a given crew.  PRetty sure it is as written.
   30% system resist to the room you're in
@@ -286,6 +297,8 @@ Crates have a number of attributes:
         Booby-trapped: May deal hull damage when opened, (will check and use crew's interfacing stat if this exists), else 70% chance of failure.
         Haunted: Chases your crew around the ship
 
+        Compactifier is broken on load, it doesn't apply in time.  Stuff breaks pretty bad when this happens.
+        SICC does not persist after load.
 
 An item that stacks with itself when you place it on itself... Render func's going to be hard for that one...
 Maybe it gets brighter each level?  A thing that you feed other things to power it up...

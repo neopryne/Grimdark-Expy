@@ -34,12 +34,13 @@ end
 
 
 
-
-
-
 --#endregion
 
-
+---Maybe I make in lwl, (move there l8r), a class of lua-based animations, that you can initialize with a crew id.
+---Then I can plug in animations and where to find them.
+---Like, hack should never turn around, the teleport animation is going to be... something.
+---Moving the segments will be hard.  Crew can walk through other crew, so I can't just set nextGoal to the tile it previously walked through.
+---
 
 --The jump move behavior is going to be a hard area, might need a delay and super speed, or teleporting, or...
 ---Because the health bars are going to move around if I do it like that.
@@ -54,7 +55,7 @@ end
 
 
 
-npc.createNpc = function (program)
+npc.createNpc = function(program)
     local image = program.childImage --todo actually programs just define a child image.
     local parent = program
     registerChild(program, self)

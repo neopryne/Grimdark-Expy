@@ -222,14 +222,14 @@ end
 --#region Egg
 -------------------Egg------------------  --Any internal status, beyond just is this thing equipped, needs a custom persist/load to handle that.
 local KEY_EGG_VALUE = "egg_value"
-local function loadEgg(item, metaVarIndex)
-    item.sellValue = math.floor(lwl.setIfNil(Hyperspace.metaVariables[KEY_EGG_VALUE..metaVarIndex], 0))
+local function loadEgg(item, playerVarIndex)
+    item.sellValue = math.floor(lwl.setIfNil(Hyperspace.playerVariables[KEY_EGG_VALUE..playerVarIndex], 0))
     --print("loaded egg", item.sellValue, metaVarIndex)
 end
 
-local function persistEgg(item, metaVarIndex)
+local function persistEgg(item, playerVarIndex)
     --print("persist egg", item.sellValue, metaVarIndex)
-    Hyperspace.metaVariables[KEY_EGG_VALUE..metaVarIndex] = item.sellValue
+    Hyperspace.playerVariables[KEY_EGG_VALUE..playerVarIndex] = item.sellValue
 end
 
 local function EggOnJump(item, crewmem)
@@ -256,12 +256,12 @@ local function generateMyocardialOverchargerValueFunction(item)
     end
 end
 
-local function persistMyocardialOvercharger(item, metaVarIndex)
-    Hyperspace.metaVariables[KEY_MYOCARDIAL_OVERCHARGER_VALUE..metaVarIndex] = item.itemsSold
+local function persistMyocardialOvercharger(item, playerVarIndex)
+    Hyperspace.playerVariables[KEY_MYOCARDIAL_OVERCHARGER_VALUE..playerVarIndex] = item.itemsSold
 end
 
-local function loadMyocardialOvercharger(item, metaVarIndex)
-    item.itemsSold = lwl.setIfNil(Hyperspace.metaVariables[KEY_MYOCARDIAL_OVERCHARGER_VALUE..metaVarIndex], 0)
+local function loadMyocardialOvercharger(item, playerVarIndex)
+    item.itemsSold = lwl.setIfNil(Hyperspace.playerVariables[KEY_MYOCARDIAL_OVERCHARGER_VALUE..playerVarIndex], 0)
 end
 
 local function MyocardialOverchargerCreate(item)
@@ -305,15 +305,15 @@ end
 -------------------Interfangilator------------------
 local KEY_INTERFANGILATOR_SUPPRESSION = "interfangilator_bars_suppressed"
 local KEY_INTERFANGILATOR_PREVIOUS_DAMAGE = "interfangilator_previous_damage"
-local function InterfangilatorLoad(item, metaVarIndex)
-    item.storedValue = lwl.setIfNil(Hyperspace.metaVariables[KEY_INTERFANGILATOR_SUPPRESSION..metaVarIndex], 0)
-    item.previousDamage = lwl.setIfNil(Hyperspace.metaVariables[KEY_INTERFANGILATOR_PREVIOUS_DAMAGE..metaVarIndex], 0)
+local function InterfangilatorLoad(item, playerVarIndex)
+    item.storedValue = lwl.setIfNil(Hyperspace.playerVariables[KEY_INTERFANGILATOR_SUPPRESSION..playerVarIndex], 0)
+    item.previousDamage = lwl.setIfNil(Hyperspace.playerVariables[KEY_INTERFANGILATOR_PREVIOUS_DAMAGE..playerVarIndex], 0)
     --print("loaded", item.name, item.storedValue, item.previousDamage)
 end
 
-local function InterfangilatorPersist(item, metaVarIndex)
-    Hyperspace.metaVariables[KEY_INTERFANGILATOR_SUPPRESSION..metaVarIndex] = lwl.setIfNil(item.storedValue, 0)
-    Hyperspace.metaVariables[KEY_INTERFANGILATOR_PREVIOUS_DAMAGE..metaVarIndex] = lwl.setIfNil(item.previousDamage, 0)
+local function InterfangilatorPersist(item, playerVarIndex)
+    Hyperspace.playerVariables[KEY_INTERFANGILATOR_SUPPRESSION..playerVarIndex] = lwl.setIfNil(item.storedValue, 0)
+    Hyperspace.playerVariables[KEY_INTERFANGILATOR_PREVIOUS_DAMAGE..playerVarIndex] = lwl.setIfNil(item.previousDamage, 0)
 end
 
 local function InterfangilatorApplyEffect(item, crewmem, value) --mostly checks crewmem values
@@ -483,7 +483,7 @@ local AWOKEN_THIEFS_HAND_NAME = "Awoken Rogue's Hand"
 
 local function AwokenThiefsHand(item, crewmem)
     if item.jumping and not Hyperspace.ships(0).bJumping then
-        if (math.random() > .46) then
+        if (math.random() < gex.scaleEffect(item, crewmem, .54)) then
             gex_give_random_item()
         end
     end
@@ -514,7 +514,7 @@ end
 
 local function ThiefsHand(item, crewmem)
     if item.jumping and not Hyperspace.ships(0).bJumping then
-        if (math.random() > .9) then
+        if (math.random() < gex.scaleEffect(item, crewmem, .1)) then
             gex_give_item(cel.mNameToItemIndexTable[PGO_NAME])
         end
     end
@@ -761,7 +761,7 @@ local function GenerateHypercellsFunction(raceSelectFunction) --todo this seems 
             Hyperspace.Sounds:PlaySoundMix("gex_cell_revive", 4, false)
             Hyperspace.Sounds:PlaySoundMix("gex_vial_break", 4, false)
             cel.deleteItem(item.button, item)
-            Hyperspace.metaVariables[HypercellDescriptions[item.name].key] = 1
+            Hyperspace.playerVariables[HypercellDescriptions[item.name].key] = 1
             --print("restoring health setmetavar", crewmem.health.second, crewmem:GetName())
         end
     end
@@ -823,7 +823,7 @@ for key,descriptions in pairs(HypercellDescriptions) do
     if not matchingDefinition then
         error("Missing definition for", key)
     end
-    if Hyperspace.metaVariables[descriptions.key] == 1 then
+    if Hyperspace.playerVariables[descriptions.key] == 1 then
         matchingDefinition.description = descriptions.known
     else
         matchingDefinition.description = descriptions.unknown
@@ -1051,10 +1051,10 @@ end
 
 --#region Item Definition Insertions
 cel.insertItemDefinition({name="Shredder Cuffs", itemType=TYPE_WEAPON, renderFunction=lwui.spriteRenderFunction("items/SpikedCuffs.png"), description="Looking sharp.  Extra damage in melee.", onTick=ShredderCuffs, sellValue=3})
-cel.insertItemDefinition({name="Seal Head", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/SealHead.png"), description="The headbutts it enables are an effective counter to the ridicule you might encounter for wearing such odd headgear.", onTick=SealHead})
+cel.insertItemDefinition({name="Seal Head", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/SealHead.png"), description="The headbutts it enables are an effective counter to the ridicule you might encounter for wearing such odd headgear.\nOccasionally stuns foes in melee combat.", onTick=SealHead})
 cel.insertItemDefinition({name="Chicago Typewriter", itemType=TYPE_TOOL, renderFunction=lwui.spriteRenderFunction("items/ChicagoTypewriter.png"), description="Lots of oomph in these keystrokes.  Adds a bar when manning weapons.", onTick=ChicagoTypewriter, onRemove=ChicagoTypewriterRemove})
 cel.insertItemDefinition({name="Ballancator", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/Ballancator.png"), description="As all things should be.  \nStrives to keep its wearer at exactly half health.", onTick=Ballanceator})
-cel.insertItemDefinition({name="Hellion Halberd", itemType=TYPE_WEAPON, renderFunction=lwui.spriteRenderFunction("items/halberd.png"), description="A vicious weapon that leaves its victems with gaping wounds that bleed profusely.", onTick=HellionHalberd})
+cel.insertItemDefinition({name="Hellion Halberd", itemType=TYPE_WEAPON, renderFunction=lwui.spriteRenderFunction("items/halberd.png"), description="A vicious weapon that leaves its victims with gaping wounds that bleed profusely.\nApplies bleed to foes in melee combat.", onTick=HellionHalberd})
 cel.insertItemDefinition({name="Peppy Bismol", itemType=TYPE_TOOL, renderFunction=lwui.spriteRenderFunction("items/peppy_bismol.png"), description="'With Peppy Bismol, nothing will be able to keep you down!'  \nIncreases active ability charge rate by 60%.", onEquip=PeppyBismolEquip, onRemove=PeppyBismolRemove})
 cel.insertItemDefinition({name="Medkit", itemType=TYPE_TOOL, renderFunction=lwui.spriteRenderFunction("items/medkit.png"), description="Packed full of what whales you.  \n+20 max health.", onEquip=MedkitEquip, onRemove=MedkitRemove})
 cel.insertItemDefinition({name="Organic Impulse Grafts", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/graft_armor.png"), description="Quickly rights abnormal status conditions. +5 max health, bleed immunity, 50% stun resist.", onTick=GraftArmor, onEquip=GraftArmorEquip, onRemove=GraftArmorRemove})
@@ -1089,7 +1089,7 @@ cel.insertItemDefinition(EQUINOID_TOOLS_DEFINITION)
 cel.insertItemDefinition(GENERIC_DISPLACER_MACE_DEFINITION)
 cel.insertItemDefinition(DISPLACER_MACE_DEFINITION)
 cel.insertItemDefinition(CHAOTIC_DISPLACER_MACE_DEFINITION)
-cel.insertItemDefinition({name="Overcloaker", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/overcloaker.png"), description="The supercharged fabric of this cloak fills the space around you with potential, drawing out the latent capabilities of your gear.  Other equipped items on this crew tick at 1.5x speed.", onEquip=OvercloakerEquip, onRemove=OvercloakerRemove})
+cel.insertItemDefinition({name="Overcloaker", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/overcloaker.png"), description="The supercharged fabric of this cloak fills the space around you with potential, drawing out the latent capabilities of your gear.  Other equipped items on this crew have their effects increased by 50%.", onEquip=OvercloakerEquip, onRemove=OvercloakerRemove})
 cel.insertItemDefinition({name="Watermelon Hat", itemType=TYPE_ARMOR, renderFunction=lwui.spriteRenderFunction("items/watermelon_hat.png"), description="A symbol of the multiversal intifada, this hat provides oxygen as if its wearer were an orchid. The inscription on it reads: 'Never again, for anyone.'", onEquip=WatermelonHatEquip, onRemove=WatermelonHatRemove})
 cel.insertItemDefinition(BBB_DEFINITION)
 cel.insertItemDefinition(BLOODWEFT_BLOOD_BERET_BUNDLE)
@@ -1116,7 +1116,7 @@ if cel.addGuaranteedItemEvent then --backcompat with old library versions
     cel.addGuaranteedItemEvent("DROPPOINT_SUPPLY_DEPOT_SHORTAGE_FUEL", cel.ITEM_ANY, " And an item.")
     cel.addGuaranteedItemEvent("DROPPOINT_SUPPLY_DEPOT_SHORTAGE_MISSILES", cel.ITEM_ANY, " And an item.")
     cel.addGuaranteedItemEvent("DROPPOINT_SUPPLY_DEPOT_SHORTAGE_DRONES", cel.ITEM_ANY, " And an item.")
-    cel.addGuaranteedItemEvent("CURA_PROPOSITION", cel.ITEM_ANY, " Meanwhile, please entertain yourselves with these objects, I have been informed Renegades just love this kind of thing.\"")
+    cel.addGuaranteedItemEvent("CURA_PROPOSITION", cel.ITEM_ANY, " \"Meanwhile, please entertain yourselves with these objects, I have been informed Renegades just love this sort of thing.\"")
     cel.addGuaranteedItemEvent("CURA_PROPOSITION", cel.ITEM_ANY)
     cel.addGuaranteedItemEvent("CURA_SUCCESS_EASY", cel.ITEM_ANY, " \"Your insistance on childish tasks surprises even me.  Perhaps I should give you some toys...\"")
     cel.addGuaranteedItemEvent("CURA_SUCCESS_EASY", cel.ITEM_ANY)
