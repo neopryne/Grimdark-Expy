@@ -13,8 +13,8 @@ local START_CREW_EVENT_NAME = "START_BEACON_PREP_OPTIONS 25"
 local GEX_NAI_MODE_KEY = "GEX_MASOCHISMODE"
 local CRYSTAL_BLUEPRINT = mBlueprintManager:GetCrewBlueprint(CRYSTAL_NAME)
 
-local X_POS = 102
-local Y_POS = 81
+local X_POS = 220
+local Y_POS = 61
 local BUTTON_SIZE = 30
 local HOVER_OFFSET = 4
 
@@ -40,10 +40,10 @@ mNaiButton = lwui.buildToggleButton(X_POS, Y_POS, BUTTON_SIZE, BUTTON_SIZE, hang
         lwui.toggleButtonRenderFunction("CustomUI/nai_wa_off.png", "CustomUI/nai_wa_off_hover.png",
                 "CustomUI/nai_wa.png", "CustomUI/nai_wa_hover.png"), naiClicked)
 mNaiButton.naiModeHelpButton = true
-local mHelpTextBox = lwui.buildDynamicHeightTextBox(X_POS + BUTTON_SIZE + HOVER_OFFSET, Y_POS, 330, 125, helpTextVisibilityFunction, lwui.solidRectRenderFunction(Graphics.GL_Color(.1, .1, .1, .8)), 11)
-mHelpTextBox.setText("A sigil of an unknown god that menaces with wisps of void. It bears an engraving: 'Does't thou desire difficulty?' \n\nNai mode: Your ship will have 15 hull, and can recruit a crystal instead of a human at the starting beacon. Do you dare come and have a go?  To test your hardness against the scales?")
+local naiMouseoverTextBox = lwui.buildDynamicHeightTextBox(X_POS + BUTTON_SIZE + HOVER_OFFSET, Y_POS, 330, 125, helpTextVisibilityFunction, lwui.solidRectRenderFunction(Graphics.GL_Color(.1, .1, .1, .8)), 11)
+naiMouseoverTextBox.setText("A sigil of an unknown god that menaces with wisps of void. It bears an engraving: 'Does't thou desire difficulty?' \n\nNai mode: Your ship will have 15 hull, and can recruit a crystal instead of a human at the starting beacon. Do you dare come and have a go?  To test your hardness against the scales?")
 lwui.addTopLevelObject(mNaiButton, "MOUSE_CONTROL_PRE")
-lwui.addTopLevelObject(mHelpTextBox, "MOUSE_CONTROL_PRE")
+lwui.addTopLevelObject(naiMouseoverTextBox, "MOUSE_CONTROL_PRE")
 
 --We don't get this for free, so we have to add it outselves.
 script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
